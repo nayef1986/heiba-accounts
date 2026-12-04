@@ -170,10 +170,10 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
    <div class="hd"><span class="note" id="count"></span><span class="num big" id="secTotal" style="font-size:20px"></span></div>
    <div class="filters" id="filters">
     <select id="fType" aria-label="النوع"><option value="">كل الأنواع</option></select>
-    <select id="fWho" aria-label="مين دفع"><option value="">كل الأشخاص</option></select>
+    <select id="fWho" aria-label="مصدر الدفع"><option value="">كل المصادر</option></select>
    </div>
    <div class="scroll"><table>
-    <thead><tr><th>التاريخ</th><th>البيان</th><th class="hide-s">التصنيف</th><th>مين دفع</th><th class="amt">المبلغ</th><th></th></tr></thead>
+    <thead><tr><th>التاريخ</th><th>البيان</th><th class="hide-s">التصنيف</th><th>مصدر الدفع</th><th class="amt">المبلغ</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
    </table></div>
   </div>
@@ -194,7 +194,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
     <div><label for="prod">المنتج</label><select id="prod"></select></div>
     <div><label for="qty">الكمية (كيس)</label><input id="qty" class="num" inputmode="numeric" placeholder="0"></div>
    </div>
-   <div class="f"><label id="whoLbl">مين دفع</label><div class="chips" id="who"></div><p class="hint" id="whoHint"></p></div>
+   <div class="f"><label id="whoLbl">مصدر الدفع</label><div class="chips" id="who"></div><p class="hint" id="whoHint"></p></div>
    <div class="row2 f">
     <div><label for="receipt">رقم الإيصال</label><input id="receipt" class="num"></div>
     <div><label for="note">ملاحظة</label><input id="note"></div>
@@ -228,24 +228,25 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 
 <script>
 {
-const TYPES={expense:'مصروف',sale:'مبيعة',capital:'دفعة شريك',draw:'سحب شريك'};
+const TYPES={expense:'مصروفات',sale:'مبيعات',capital:'إيداع شريك',draw:'مسحوبات شريك'};
 const CATS={expense:['تأسيس','مشتريات بضاعة','شحن وجمارك','عينات','إعلانات','منصة ومتجر','تغليف وتصميم','تخزين وتوصيل','أخرى'],sale:['مبيعات المتجر','مبيعات أخرى'],capital:['رأس مال'],draw:['سحب']};
 const BUY=['مشتريات بضاعة','شحن وجمارك','عينات'];
 const WHO=['فيصل','نايف','حساب الشركة','غير محدد'];
 const PRODUCTS=[['mw','جوارب رجالي · أبيض','#ffffff'],['mb','جوارب رجالي · أسود','#1d1f22'],['wc','جوارب نسائي · كلاسيك','#E8DCC8'],['ws','جوارب نسائي · ناعم','#e9c6d3']];
 const COLORS=['#16331D','#E8DCC8','#6f9f7a','#c98f5a','#7fb6d9','#b06a8c','#a6b34a','#8e84c9','#9aa39c'];
-const HINTS={expense:'مصروف: أي فلوس طلعت على الشركة، مثل الرسوم والبضاعة والشحن والإعلانات. واختر تحت مين دفعها.',sale:'مبيعة: فلوس دخلت للشركة من بيع منتجات. واختر المنتج والكمية عشان ينقص المخزون.',capital:'دفعة شريك: فلوس حطها شريك في الشركة كرأس مال، بدون ما تكون مقابل مصروف معيّن.',draw:'سحب شريك: فلوس أخذها شريك لنفسه من الشركة، وتنخصم من رصيده.'};
-const WHOHINT={'فيصل':'فيصل دفعها من جيبه، وتنحسب له في حساب الشركاء.','نايف':'نايف دفعها من جيبه، وتنحسب له في حساب الشركاء.','حساب الشركة':'انصرفت من حساب الشركة نفسه، وما تنحسب لأحد من الشركاء.','غير محدد':'ما تعرف مين دفع الحين. عدّلها بعدين عشان تدخل في التسوية.'};
+const HINTS={expense:'مصروفات: أي مبلغ صرفته الشركة، مثل رسوم التأسيس والبضاعة والشحن والإعلانات.',sale:'مبيعات: إيراد دخل للشركة من بيع المنتجات. اختر المنتج والكمية عشان ينقص المخزون.',capital:'إيداع شريك: مبلغ أودعه الشريك في الشركة كرأس مال، ويُضاف لجاري الشريك.',draw:'مسحوبات شريك: مبلغ سحبه الشريك من الشركة لنفسه، ويُخصم من جاري الشريك.'};
+const WHOHINT={'فيصل':'دفعها فيصل من حسابه الشخصي، وتُضاف لجاري الشريك فيصل.','نايف':'دفعها نايف من حسابه الشخصي، وتُضاف لجاري الشريك نايف.','حساب الشركة':'انصرفت من حساب الشركة (البنك)، وما تُحسب لأحد من الشركاء.','غير محدد':'مصدر الدفع غير معروف الحين. عدّله بعدين عشان يدخل في التسوية.'};
+const WHOLBL={'حساب الشركة':'حساب الشركة (البنك)'};
 const SECTIONS=[
  {id:'home',name:'اللوحة الرئيسية'},
- {id:'capital',name:'رأس المال',sub:'دفعات الشركاء وسحوباتهم',f:e=>e.type==='capital'||e.type==='draw',type:'capital'},
+ {id:'capital',name:'رأس المال',sub:'إيداعات الشركاء ومسحوباتهم',f:e=>e.type==='capital'||e.type==='draw',type:'capital'},
  {id:'setup',name:'تأسيس الشركة',sub:'السجل، النشر، العلامة التجارية، النطاق وغيرها',f:e=>e.category==='تأسيس',type:'expense',cat:'تأسيس'},
  {id:'purchases',name:'المشتريات والطلبيات',sub:'البضاعة، العمولة، الشحن والجمارك، العينات',f:e=>e.type==='expense'&&BUY.includes(e.category),type:'expense',cat:'مشتريات بضاعة'},
  {id:'stock',name:'المخزون',sub:'الأكياس حسب المنتج'},
  {id:'sales',name:'المبيعات',sub:'كل المبيعات',f:e=>e.type==='sale',type:'sale'},
  {id:'expenses',name:'المصاريف',sub:'الإعلانات والمنصة والتغليف والتخزين والتوصيل',f:e=>e.type==='expense'&&e.category!=='تأسيس'&&!BUY.includes(e.category),type:'expense',cat:'إعلانات'},
  {id:'all',name:'كل القيود',sub:'من أول قيد لآخر قيد',f:()=>true,type:'expense'},
- {id:'partners',name:'حسابات الشركاء',sub:'مين دفع كم، ونصيب كل واحد'},
+ {id:'partners',name:'حسابات الشركاء',sub:'إيداعات ومسحوبات كل شريك، ونصيبه من الربح'},
  {id:'reports',name:'التقارير',sub:'قائمة الدخل شهر بشهر'},
  {id:'settings',name:'الإعدادات',sub:'سعر الصرف ونسب الشركاء'}];
 const $=id=>document.getElementById(id);
@@ -264,11 +265,11 @@ Object.entries(TYPES).forEach(([k,v])=>$('fType').add(new Option(v,k)));WHO.forE
 PRODUCTS.forEach(([k,n])=>$('prod').add(new Option(n,k)));
 ['fType','fWho'].forEach(id=>$(id).onchange=renderLedger);
 
-function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{const b=el('button',{type:'button','aria-pressed':String(st.type===k),text:TYPES[k]});b.onclick=()=>{st.type=k;renderSeg();renderCats()};return b}));$('whoLbl').textContent=st.type==='sale'?'مين استلم المبلغ':'مين دفع';$('typeHint').textContent=HINTS[st.type]}
+function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{const b=el('button',{type:'button','aria-pressed':String(st.type===k),text:TYPES[k]});b.onclick=()=>{st.type=k;renderSeg();renderCats()};return b}));$('whoLbl').textContent=st.type==='sale'?'مستلم المبلغ':'مصدر الدفع';$('typeHint').textContent=HINTS[st.type]}
 function renderCats(sel){$('cat').replaceChildren(...CATS[st.type].map(x=>el('option',{value:x,text:x})));if(sel&&CATS[st.type].includes(sel))$('cat').value=sel;prodToggle()}
 function prodToggle(){$('prodBox').hidden=!(st.type==='sale'||$('cat').value==='مشتريات بضاعة')}
 $('cat').onchange=prodToggle;
-function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=WHOHINT[st.who]||''}
+function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:WHOLBL[w]||w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=WHOHINT[st.who]||''}
 function renderCur(){[...$('cur').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cur)))}
 $('cur').onclick=e=>{const b=e.target.closest('button');if(b){st.cur=b.dataset.v;renderCur()}};
 
@@ -293,13 +294,13 @@ function stock(){return PRODUCTS.map(([k,n,col])=>{const b=entries.filter(e=>e.p
 function kpi(l,v,i){const h=el('div',{cls:'kh'});const b=el('span');b.append(ic(i));h.append(b,document.createTextNode(l));return el('div',{cls:'kpi'},[h,el('span',{cls:'num',text:v})])}
 
 function renderHome(){const t=totals(),pd=partnerData();
- $('kpis').replaceChildren(kpi('دفعات الشركاء',fmt(pd.c['فيصل']+pd.c['نايف']),'capital'),kpi('المصروف',fmt(t.exp),'expenses'),kpi('المبيعات',fmt(t.sale),'sales'),kpi('صافي الشركة',fmt(t.sale-t.exp),'net'));
+ $('kpis').replaceChildren(kpi('إيداعات الشركاء',fmt(pd.c['فيصل']+pd.c['نايف']),'capital'),kpi('المصروف',fmt(t.exp),'expenses'),kpi('المبيعات',fmt(t.sale),'sales'),kpi('صافي الشركة',fmt(t.sale-t.exp),'net'));
  const r=sorted(entries).slice(0,6);$('recent').replaceChildren(...(r.length?r.map(e=>rowEl(e,false)):[emptyRow(5,loaded?'ما فيه قيود لين الحين':'جاري التحميل…')]));
  const cats=Object.entries(t.byCat).sort((a,b)=>b[1]-a[1]);
  $('bar').replaceChildren(...cats.map(([k,v],i)=>{const s=el('i',{title:k});s.style.width=(t.exp?v/t.exp*100:0)+'%';s.style.background=COLORS[i%COLORS.length];return s}));
  $('leg').replaceChildren(...(cats.length?cats.map(([k,v],i)=>{const em=el('em');em.style.background=COLORS[i%COLORS.length];return el('div',{},[em,el('span',{text:k}),el('span',{cls:'num',text:fmt(v)})])}):[el('div',{cls:'note',text:'يظهر هنا توزيع المصروف'})]));
  $('stockMini').replaceChildren(...stock().map(s=>{const dot=el('span',{cls:'dot'});dot.style.background=s.col;return el('div',{cls:'kv'},[el('span',{},[dot,document.createTextNode(s.n)]),el('span',{cls:'num',text:s.left+' كيس'})])}));
- $('partMini').replaceChildren(...['فيصل','نايف'].map(p=>el('div',{cls:'kv'},[el('span',{text:p+' · '+Math.round(pd.sh[p]*100)+'٪'}),el('span',{cls:'num',text:'دفع '+fmt(pd.c[p])})])));
+ $('partMini').replaceChildren(...['فيصل','نايف'].map(p=>el('div',{cls:'kv'},[el('span',{text:p+' · '+Math.round(pd.sh[p]*100)+'٪'}),el('span',{cls:'num',text:fmt(pd.c[p])})])));
 }
 function renderLedger(){if(!sec.f)return;const ft=$('fType').value,fw=$('fWho').value;
  const l=sorted(entries.filter(sec.f).filter(e=>(!ft||e.type===ft)&&(!fw||e.payer===fw)));
@@ -307,12 +308,12 @@ function renderLedger(){if(!sec.f)return;const ft=$('fType').value,fw=$('fWho').
  $('rows').replaceChildren(...(l.length?l.map(e=>rowEl(e,true)):[emptyRow(6,loaded?'ما فيه قيود هنا لين الحين. سجّل من النموذج.':'جاري التحميل…')]))}
 function renderStock(){$('stockRows').replaceChildren(...stock().map(s=>{const dot=el('span',{cls:'dot'});dot.style.background=s.col;return el('tr',{},[el('td',{},[dot,document.createTextNode(s.n)]),el('td',{cls:'num amt',text:String(s.b)}),el('td',{cls:'num amt',text:String(s.so)}),el('td',{cls:'num amt in',text:String(s.left)})])}))}
 function renderPartners(){const{profit,sh,c,d}=partnerData(),total=c['فيصل']+c['نايف'];
- $('pp').replaceChildren(...['فيصل','نايف'].map(p=>el('div',{cls:'card'},[el('h3',{},[ic('partners'),document.createTextNode(p+' · '+Math.round(sh[p]*100)+'٪')]),el('div',{cls:'note',text:'دفع للشركة'}),el('div',{cls:'num big',text:fmt(c[p])}),
-  ...[['نصيبه من الربح',fmt(profit*sh[p])],['سحوباته',fmt(d[p])]].map(([a,b])=>el('div',{cls:'kv'},[el('span',{text:a}),el('span',{cls:'num',text:b})])),el('div',{cls:'kv t'},[el('span',{text:'رصيده في الشركة'}),el('span',{cls:'num',text:fmt(c[p]+profit*sh[p]-d[p])})])])));
+ $('pp').replaceChildren(...['فيصل','نايف'].map(p=>el('div',{cls:'card'},[el('h3',{},[ic('partners'),document.createTextNode(p+' · '+Math.round(sh[p]*100)+'٪')]),el('div',{cls:'note',text:'إجمالي ما دفعه للشركة'}),el('div',{cls:'num big',text:fmt(c[p])}),
+  ...[['نصيبه من الربح',fmt(profit*sh[p])],['المسحوبات',fmt(d[p])]].map(([a,b])=>el('div',{cls:'kv'},[el('span',{text:a}),el('span',{cls:'num',text:b})])),el('div',{cls:'kv t'},[el('span',{text:'جاري الشريك'}),el('span',{cls:'num',text:fmt(c[p]+profit*sh[p]-d[p])})])])));
  const diff=c['فيصل']-total*sh['فيصل'],unk=entries.filter(e=>e.payer==='غير محدد').reduce((s,e)=>s+sar(e),0),box=$('settle');box.replaceChildren();
  if(Math.abs(diff)<1)box.append(el('p',{text:'متعادلين: كل واحد دفع حسب نسبته.'}));
  else{const[a,b]=diff>0?['فيصل','نايف']:['نايف','فيصل'];box.append(el('div',{cls:'kv t'},[el('span',{text:a+' له عند '+b}),el('span',{cls:'num',text:fmt(Math.abs(diff))})]))}
- if(unk)box.append(el('p',{cls:'note',text:'فيه '+fmt(unk)+' مسجلة "غير محدد". حدد مين دفعها عشان تدخل في التسوية.'}))}
+ if(unk)box.append(el('p',{cls:'note',text:'فيه '+fmt(unk)+' مسجلة "غير محدد". حدد مصدر الدفع عشان تدخل في التسوية.'}))}
 function renderReports(){const m={};entries.forEach(e=>{const k=(e.date||'').slice(0,7)||'—';m[k]=m[k]||{s:0,x:0};if(e.type==='sale')m[k].s+=sar(e);if(e.type==='expense')m[k].x+=sar(e)});
  const ks=Object.keys(m).sort();let S=0,X=0;
  const rows=ks.map(k=>{S+=m[k].s;X+=m[k].x;return el('tr',{},[el('td',{cls:'num',text:k}),el('td',{cls:'num amt',text:fmt(m[k].s)}),el('td',{cls:'num amt',text:fmt(m[k].x)}),el('td',{cls:'num amt'+(m[k].s-m[k].x>=0?' in':''),text:fmt(m[k].s-m[k].x)})])});
