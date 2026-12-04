@@ -125,6 +125,8 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 #cur button{font-size:18px}
 .filters select{min-width:9em}
 @media(max-width:700px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))!important}#who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hint{margin:-4px 0 14px;font-size:14px;line-height:1.6;color:#3d4740;background:#F3ECDF;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#whoHint{margin:8px 0 0}
 </style>
 <script src="app.js"></script>
 </head>
@@ -171,13 +173,14 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
     <select id="fWho" aria-label="مين دفع"><option value="">كل الأشخاص</option></select>
    </div>
    <div class="scroll"><table>
-    <thead><tr><th>التاريخ</th><th>البيان</th><th class="hide-s">التصنيف</th><th>مين</th><th class="amt">ر.س</th><th></th></tr></thead>
+    <thead><tr><th>التاريخ</th><th>البيان</th><th class="hide-s">التصنيف</th><th>مين دفع</th><th class="amt">المبلغ</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
    </table></div>
   </div>
   <form class="card" id="form" autocomplete="off">
    <h3 data-ic="form"><span id="formTitle">قيد جديد</span></h3>
    <div class="seg" id="seg" role="group" aria-label="نوع القيد"></div>
+   <p class="hint" id="typeHint"></p>
    <div class="f"><label for="desc">البيان</label><input id="desc" required placeholder="مثال: إعلان سناب أسبوع الإطلاق"></div>
    <div class="row2 f">
     <div><label for="amount">المبلغ</label><input id="amount" class="num" inputmode="decimal" required placeholder="0"></div>
@@ -191,7 +194,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
     <div><label for="prod">المنتج</label><select id="prod"></select></div>
     <div><label for="qty">الكمية (كيس)</label><input id="qty" class="num" inputmode="numeric" placeholder="0"></div>
    </div>
-   <div class="f"><label id="whoLbl">مين دفع</label><div class="chips" id="who"></div></div>
+   <div class="f"><label id="whoLbl">مين دفع</label><div class="chips" id="who"></div><p class="hint" id="whoHint"></p></div>
    <div class="row2 f">
     <div><label for="receipt">رقم الإيصال</label><input id="receipt" class="num"></div>
     <div><label for="note">ملاحظة</label><input id="note"></div>
@@ -231,6 +234,8 @@ const BUY=['مشتريات بضاعة','شحن وجمارك','عينات'];
 const WHO=['فيصل','نايف','حساب الشركة','غير محدد'];
 const PRODUCTS=[['mw','جوارب رجالي · أبيض','#ffffff'],['mb','جوارب رجالي · أسود','#1d1f22'],['wc','جوارب نسائي · كلاسيك','#E8DCC8'],['ws','جوارب نسائي · ناعم','#e9c6d3']];
 const COLORS=['#16331D','#E8DCC8','#6f9f7a','#c98f5a','#7fb6d9','#b06a8c','#a6b34a','#8e84c9','#9aa39c'];
+const HINTS={expense:'مصروف: أي فلوس طلعت على الشركة، مثل الرسوم والبضاعة والشحن والإعلانات. واختر تحت مين دفعها.',sale:'مبيعة: فلوس دخلت للشركة من بيع منتجات. واختر المنتج والكمية عشان ينقص المخزون.',capital:'دفعة شريك: فلوس حطها شريك في الشركة كرأس مال، بدون ما تكون مقابل مصروف معيّن.',draw:'سحب شريك: فلوس أخذها شريك لنفسه من الشركة، وتنخصم من رصيده.'};
+const WHOHINT={'فيصل':'فيصل دفعها من جيبه، وتنحسب له في حساب الشركاء.','نايف':'نايف دفعها من جيبه، وتنحسب له في حساب الشركاء.','حساب الشركة':'انصرفت من حساب الشركة نفسه، وما تنحسب لأحد من الشركاء.','غير محدد':'ما تعرف مين دفع الحين. عدّلها بعدين عشان تدخل في التسوية.'};
 const SECTIONS=[
  {id:'home',name:'اللوحة الرئيسية'},
  {id:'capital',name:'رأس المال',sub:'دفعات الشركاء وسحوباتهم',f:e=>e.type==='capital'||e.type==='draw',type:'capital'},
@@ -259,11 +264,11 @@ Object.entries(TYPES).forEach(([k,v])=>$('fType').add(new Option(v,k)));WHO.forE
 PRODUCTS.forEach(([k,n])=>$('prod').add(new Option(n,k)));
 ['fType','fWho'].forEach(id=>$(id).onchange=renderLedger);
 
-function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{const b=el('button',{type:'button','aria-pressed':String(st.type===k),text:TYPES[k]});b.onclick=()=>{st.type=k;renderSeg();renderCats()};return b}));$('whoLbl').textContent=st.type==='sale'?'مين استلم المبلغ':'مين دفع'}
+function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{const b=el('button',{type:'button','aria-pressed':String(st.type===k),text:TYPES[k]});b.onclick=()=>{st.type=k;renderSeg();renderCats()};return b}));$('whoLbl').textContent=st.type==='sale'?'مين استلم المبلغ':'مين دفع';$('typeHint').textContent=HINTS[st.type]}
 function renderCats(sel){$('cat').replaceChildren(...CATS[st.type].map(x=>el('option',{value:x,text:x})));if(sel&&CATS[st.type].includes(sel))$('cat').value=sel;prodToggle()}
 function prodToggle(){$('prodBox').hidden=!(st.type==='sale'||$('cat').value==='مشتريات بضاعة')}
 $('cat').onchange=prodToggle;
-function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:w});b.onclick=()=>{st.who=w;renderWho()};return b}))}
+function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=WHOHINT[st.who]||''}
 function renderCur(){[...$('cur').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cur)))}
 $('cur').onclick=e=>{const b=e.target.closest('button');if(b){st.cur=b.dataset.v;renderCur()}};
 
