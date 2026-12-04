@@ -1,0 +1,23 @@
+{
+ "name": "حسابات هيبة فاشن",
+ "short_name": "حسابات هيبة",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#16331D",
+ "theme_color": "#16331D",
+ "lang": "ar",
+ "dir": "rtl",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
