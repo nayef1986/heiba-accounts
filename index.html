@@ -147,11 +147,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 9</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 10</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 9</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 10</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -234,8 +234,8 @@ const BUY=['مشتريات بضاعة','شحن وجمارك','عينات'];
 const WHO=['فيصل','نايف','حساب الشركة','غير محدد'];
 const PRODUCTS=[['mw','جوارب رجالي · أبيض','#ffffff'],['mb','جوارب رجالي · أسود','#1d1f22'],['wc','جوارب نسائي · كلاسيك','#E8DCC8'],['ws','جوارب نسائي · ناعم','#e9c6d3']];
 const COLORS=['#16331D','#E8DCC8','#6f9f7a','#c98f5a','#7fb6d9','#b06a8c','#a6b34a','#8e84c9','#9aa39c'];
-const HINTS={expense:'مصروفات: أي مبلغ صرفته الشركة، مثل رسوم التأسيس والبضاعة والشحن والإعلانات.',sale:'مبيعات: إيراد دخل للشركة من بيع المنتجات. اختر المنتج والكمية عشان ينقص المخزون.',capital:'إيداع شريك: مبلغ أودعه الشريك في الشركة كرأس مال، ويُضاف لجاري الشريك.',draw:'مسحوبات شريك: مبلغ سحبه الشريك من الشركة لنفسه، ويُخصم من جاري الشريك.'};
-const WHOHINT={'فيصل':'دفعها فيصل من حسابه الشخصي، وتُضاف لجاري الشريك فيصل.','نايف':'دفعها نايف من حسابه الشخصي، وتُضاف لجاري الشريك نايف.','حساب الشركة':'انصرفت من حساب الشركة (البنك)، وما تُحسب لأحد من الشركاء.','غير محدد':'مصدر الدفع غير معروف الحين. عدّله بعدين عشان يدخل في التسوية.'};
+const HINTS={expense:'مصروفات: أي مبلغ صرفته الشركة، مثل رسوم التأسيس والبضاعة والشحن والإعلانات.',sale:'مبيعات: إيراد دخل للشركة من بيع المنتجات. اختر المنتج والكمية عشان ينقص المخزون.',capital:'إيداع شريك: مبلغ أودعه الشريك في الشركة كرأس مال، ويُضاف لحسابه الجاري.',draw:'مسحوبات شريك: مبلغ سحبه الشريك من الشركة لنفسه، ويُخصم من حسابه الجاري.'};
+const WHOHINT={'فيصل':'دفعها فيصل من حسابه الشخصي، وتُضاف للحساب الجاري لفيصل.','نايف':'دفعها نايف من حسابه الشخصي، وتُضاف للحساب الجاري لنايف.','حساب الشركة':'انصرفت من حساب الشركة (البنك)، وما تُحسب لأحد من الشركاء.','غير محدد':'مصدر الدفع غير معروف الحين. عدّله بعدين عشان يدخل في التسوية.'};
 const PH={expense:'مثال: إعلان سناب أسبوع الإطلاق',sale:'مثال: طلب متجر رقم 1024',capital:'مثال: إيداع رأس مال من فيصل',draw:'مثال: سحب شخصي'};
 const WHOLBL={'حساب الشركة':'حساب الشركة (البنك)'};
 const SECTIONS=[
@@ -270,7 +270,7 @@ function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{cons
 function renderCats(sel){$('cat').replaceChildren(...CATS[st.type].map(x=>el('option',{value:x,text:x})));if(sel&&CATS[st.type].includes(sel))$('cat').value=sel;prodToggle()}
 function prodToggle(){$('prodBox').hidden=!(st.type==='sale'||$('cat').value==='مشتريات بضاعة')}
 $('cat').onchange=prodToggle;
-function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:WHOLBL[w]||w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=st.type==='sale'&&st.who!=='حساب الشركة'&&st.who!=='غير محدد'?'استلمها '+st.who+' بحسابه الشخصي، فتُخصم من جاري الشريك لأنها فلوس الشركة عنده.':(WHOHINT[st.who]||'')}
+function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:WHOLBL[w]||w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=st.type==='sale'&&st.who!=='حساب الشركة'&&st.who!=='غير محدد'?'استلمها '+st.who+' بحسابه الشخصي، فتُخصم من حسابه الجاري لأنها فلوس الشركة عنده.':(WHOHINT[st.who]||'')}
 function renderCur(){[...$('cur').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cur)))}
 $('cur').onclick=e=>{const b=e.target.closest('button');if(b){st.cur=b.dataset.v;renderCur()}};
 
@@ -310,7 +310,7 @@ function renderLedger(){if(!sec.f)return;const ft=$('fType').value,fw=$('fWho').
 function renderStock(){$('stockRows').replaceChildren(...stock().map(s=>{const dot=el('span',{cls:'dot'});dot.style.background=s.col;return el('tr',{},[el('td',{},[dot,document.createTextNode(s.n)]),el('td',{cls:'num amt',text:String(s.b)}),el('td',{cls:'num amt',text:String(s.so)}),el('td',{cls:'num amt in',text:String(s.left)})])}))}
 function renderPartners(){const{profit,sh,c,d}=partnerData(),total=c['فيصل']+c['نايف'];
  $('pp').replaceChildren(...['فيصل','نايف'].map(p=>el('div',{cls:'card'},[el('h3',{},[ic('partners'),document.createTextNode(p+' · '+Math.round(sh[p]*100)+'٪')]),el('div',{cls:'note',text:'إجمالي ما دفعه للشركة'}),el('div',{cls:'num big',text:fmt(c[p])}),
-  ...[['نصيبه من الربح',fmt(profit*sh[p])],['المسحوبات',fmt(d[p])]].map(([a,b])=>el('div',{cls:'kv'},[el('span',{text:a}),el('span',{cls:'num',text:b})])),el('div',{cls:'kv t'},[el('span',{text:'جاري الشريك'}),el('span',{cls:'num',text:fmt(c[p]+profit*sh[p]-d[p])})])])));
+  ...[['نصيبه من الربح',fmt(profit*sh[p])],['المسحوبات',fmt(d[p])]].map(([a,b])=>el('div',{cls:'kv'},[el('span',{text:a}),el('span',{cls:'num',text:b})])),el('div',{cls:'kv t'},[el('span',{text:'الحساب الجاري للشريك'}),el('span',{cls:'num',text:fmt(c[p]+profit*sh[p]-d[p])})])])));
  const diff=c['فيصل']-total*sh['فيصل'],unk=entries.filter(e=>e.payer==='غير محدد').reduce((s,e)=>s+sar(e),0),box=$('settle');box.replaceChildren();
  if(Math.abs(diff)<1)box.append(el('p',{text:'متعادلين: كل واحد دفع حسب نسبته.'}));
  else{const[a,b]=diff>0?['فيصل','نايف']:['نايف','فيصل'];box.append(el('div',{cls:'kv t'},[el('span',{text:a+' له عند '+b}),el('span',{cls:'num',text:fmt(Math.abs(diff))})]))}
