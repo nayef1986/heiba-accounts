@@ -21,10 +21,10 @@
    COLOUR beige ground, HEIBA green sidebar and ink, sand accent
    TYPE Almarai + Montserrat numerals
    LAYOUT green side menu + working area; on phones the menu becomes a scrolling strip on top */
-:root{color-scheme:light dark;--bg:light-dark(#F6F3EE,#0f1712);--card:light-dark(#ffffff,#18231c);--ink:light-dark(#1d241f,#eef1ec);--mute:light-dark(#5a665d,#a9b5ac);--line:light-dark(#e6e0d5,#2a3a2f);--g:light-dark(#16331D,#9cd3a8);--side:#16331D;--sand:#E8DCC8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#EFE7DA;--card:#FBF8F2;--ink:#1d241f;--mute:#5a665d;--line:#DED3C0;--g:#16331D;--side:#16331D;--sand:#E8DCC8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+a{color:var(--g);font-weight:700}
 html,body{background:var(--bg);height:100%}
 body{color:var(--ink);font:16px/1.55 Almarai,Tahoma,sans-serif;margin:0;overflow-x:clip}
 .num{font-family:Montserrat,Almarai,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -34,15 +34,15 @@ body{color:var(--ink);font:16px/1.55 Almarai,Tahoma,sans-serif;margin:0;overflow
 .brand b{font-family:Montserrat,sans-serif;letter-spacing:5px;font-size:19px}
 .brand span{display:block;color:#cfd8d1;font-size:13px}
 .menu{display:flex;flex-direction:column;gap:3px}
-.menu a{display:block;padding:11px 14px;border-radius:10px;color:#F6F3EE;text-decoration:none;font-size:15px;white-space:nowrap}
+.menu a{flex:none;display:block;padding:11px 14px;border-radius:10px;color:#F6F3EE;text-decoration:none;font-size:15px;white-space:nowrap}
 .menu a[aria-current=page]{background:var(--sand);color:#16331D;font-weight:800}
 .fx{margin-top:auto;font-size:13px;color:#cfd8d1}
 .fx .num{display:block;color:#fff;font-size:15px}
 main{flex:999 1 560px;padding:28px max(4vw,16px,env(safe-area-inset-left,0px)) 48px max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 h1{margin:0;font-size:30px;line-height:1.15;color:var(--g)}
 .sub{color:var(--mute);font-size:15px;margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.kpi{background:var(--sand);border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpi small{display:block;color:var(--mute);font-size:14px}
 .kpi .num{font-size:24px;font-weight:700;color:var(--g)}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -57,7 +57,7 @@ h1{margin:0;font-size:30px;line-height:1.15;color:var(--g)}
 .leg em{width:10px;height:10px;border-radius:3px;flex:none}
 .leg .num{margin-inline-start:auto}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-select,input{font:16px Almarai,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+select,input{font:16px Almarai,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
 .filters select{width:auto}
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -89,7 +89,7 @@ tr.on td{background:color-mix(in srgb,var(--sand) 25%,transparent)}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.side{max-width:none;flex-basis:100%;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;gap:12px}.menu{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}.fx{display:none}main{padding-top:20px}table{font-size:13px}th,td{padding:7px 4px}.hide-s{display:none}h1{font-size:26px}}
 .login{position:fixed;inset:0;background:var(--side);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
-.login form{background:var(--card);color:var(--ink);border-radius:18px;padding:26px;width:100%;max-width:380px}
+.login form{background:#F6F1E7;color:var(--ink);border-radius:18px;padding:26px;width:100%;max-width:380px}
 .logout{font:inherit;font-size:13px;background:none;border:1px solid rgba(255,255,255,.3);color:#cfd8d1;border-radius:8px;padding:6px 10px;cursor:pointer;margin-top:8px}
 </style>
 <script src="supabase.js"></script>
