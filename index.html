@@ -19,15 +19,15 @@
    IDEA the company's own cash book in HEIBA green on packaging beige
    PICTURE the home screen: balance figures + a bar of where the money went
    COLOUR beige ground, HEIBA green sidebar and ink, sand accent
-   TYPE IBM Plex Sans Arabic (closest open face to Thmanyah Sans) + Montserrat wordmark
+   TYPE Thmanyah Sans (embedded in the compiled bundle) + Montserrat wordmark
    LAYOUT green side menu + working area; on phones the menu becomes a scrolling strip on top */
 :root{color-scheme:light;--bg:#EFE7DA;--card:#FBF8F2;--ink:#1d241f;--mute:#5a665d;--line:#D6C8B1;--g:#16331D;--side:#16331D;--sand:#E8DCC8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 a{color:var(--g);font-weight:700}
 html,body{background:var(--bg);height:100%}
-body{color:var(--ink);font:16px/1.6 'IBM Plex Sans Arabic',Tahoma,sans-serif;margin:0;overflow-x:clip}
-.num{font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+body{color:var(--ink);font:16px/1.6 HeibaSans,'IBM Plex Sans Arabic',Tahoma,sans-serif;margin:0;overflow-x:clip}
+.num{font-family:HeibaSans,'IBM Plex Sans Arabic',sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .app{display:flex;flex-wrap:wrap;min-height:100%}
 .side{flex:1 1 230px;max-width:260px;background:var(--side);color:#F6F3EE;padding:24px 16px;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;align-items:center;gap:12px}
@@ -57,7 +57,7 @@ h1{margin:0;font-size:30px;line-height:1.15;color:var(--g)}
 .leg em{width:10px;height:10px;border-radius:3px;flex:none}
 .leg .num{margin-inline-start:auto}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-select,input{font:16px 'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+select,input{font:16px HeibaSans,'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
 .filters select{width:auto}
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -105,7 +105,7 @@ tr:last-child td{border-bottom:0}
 .chips button,.seg{border:1px solid var(--line)}
 .kv{padding-inline:4px}
 </style>
-<script src="supabase.js"></script>
+<script src="app.js"></script>
 </head>
 <body>
 
