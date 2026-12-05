@@ -12,26 +12,24 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>حسابات هيبة فاشن</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Montserrat:wght@600;700&display=swap">
 <style>
 /* VOICE work: a two-partner company ledger
    IDEA the company's own cash book in HEIBA green on packaging beige
    PICTURE the home screen: balance figures + a bar of where the money went
    COLOUR beige ground, HEIBA green sidebar and ink, sand accent
-   TYPE Thmanyah Sans (embedded in the compiled bundle) + Montserrat wordmark
+   TYPE Thmanyah Sans (embedded in the compiled bundle) (no external requests: works where Google is blocked)
    LAYOUT green side menu + working area; on phones the menu becomes a scrolling strip on top */
 :root{color-scheme:light;--bg:#EFE7DA;--card:#FBF8F2;--ink:#1d241f;--mute:#5a665d;--line:#D6C8B1;--g:#16331D;--side:#16331D;--sand:#E8DCC8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 a{color:var(--g);font-weight:700}
 html,body{background:var(--bg);height:100%}
-body{color:var(--ink);font:17px/1.65 HeibaSans,'IBM Plex Sans Arabic',Tahoma,sans-serif;margin:0;overflow-x:clip}
-.num{font-family:HeibaSans,'IBM Plex Sans Arabic',sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+body{color:var(--ink);font:17px/1.65 HeibaSans,Tahoma,sans-serif;margin:0;overflow-x:clip}
+.num{font-family:HeibaSans,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .app{display:flex;flex-wrap:wrap;min-height:100%}
 .side{flex:1 1 230px;max-width:260px;background:var(--side);color:#F6F3EE;padding:24px 16px;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;align-items:center;gap:12px}
-.brand b{font-family:Montserrat,sans-serif;letter-spacing:5px;font-size:19px}
+.brand b{font-family:HeibaSans,sans-serif;letter-spacing:5px;font-size:19px}
 .brand span{display:block;color:#cfd8d1;font-size:13px}
 .menu{display:flex;flex-direction:column;gap:3px}
 .menu a{flex:none;display:block;padding:12px 14px;border-radius:12px;color:#F6F3EE;text-decoration:none;font-size:16px;font-weight:500;white-space:nowrap}
@@ -57,7 +55,7 @@ h1{margin:0;font-size:36px;line-height:1.15;color:var(--g)}
 .leg em{width:10px;height:10px;border-radius:3px;flex:none}
 .leg .num{margin-inline-start:auto}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-select,input{font:17px HeibaSans,'IBM Plex Sans Arabic',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+select,input{font:17px HeibaSans,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
 .filters select{width:auto}
 label{display:block;font-size:15px;font-weight:500;color:var(--mute);margin-bottom:4px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -133,7 +131,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 <body>
 
 <div class="login" id="login"><form id="loginForm">
- <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><svg width="12" height="38" viewBox="0 0 18 59" aria-hidden="true"><g fill="#16331D"><polygon points="9,0 18,9 9,18 0,9"/><polygon points="9,20.5 18,29.5 9,38.5 0,29.5"/><polygon points="9,41 18,50 9,59 0,50"/></g></svg><div><b style="font-family:Montserrat,sans-serif;letter-spacing:4px;color:#16331D">HEIBA</b><div class="note">حسابات شركة هيبة فاشن</div></div></div>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><svg width="12" height="38" viewBox="0 0 18 59" aria-hidden="true"><g fill="#16331D"><polygon points="9,0 18,9 9,18 0,9"/><polygon points="9,20.5 18,29.5 9,38.5 0,29.5"/><polygon points="9,41 18,50 9,59 0,50"/></g></svg><div><b style="font-family:HeibaSans,sans-serif;letter-spacing:4px;color:#16331D">HEIBA</b><div class="note">حسابات شركة هيبة فاشن</div></div></div>
  <div class="seg" style="grid-template-columns:1fr 1fr" id="lmode"><button type="button" data-m="in" aria-pressed="true">تسجيل دخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
  <div class="f"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" autocomplete="email" required dir="ltr"></div>
  <div class="f"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" required minlength="6" dir="ltr"></div>
@@ -147,11 +145,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 12</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 13</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 12</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 13</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -373,5 +371,6 @@ sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='IN
 sb.auth.getSession().then(r=>{const ses=r&&r.data&&r.data.session;if(ses&&!entered){entered=true;enter(ses)}}).catch(()=>{});
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
