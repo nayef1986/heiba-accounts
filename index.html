@@ -145,11 +145,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 13</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 14</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 13</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 14</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -354,16 +354,17 @@ async function load(){const[e,s]=await Promise.all([sb.from('heiba_entries').sel
  entries=(e.data||[]).map(mapRow);if(s.data){settings={fx:+s.data.fx,shareF:+s.data.share_f,shareN:+s.data.share_n};fillSettings()}loaded=true;renderAll()}
 let chan=null;
 async function enter(session){try{
- const ok=await sb.rpc('heiba_is_member');
- if(!ok.data){$('login').hidden=false;$('appRoot').hidden=true;$('lStatus').textContent='هذا الإيميل غير مضاف كشريك. اطلب من نايف يضيفه.';return}
+ let ok=await sb.rpc('heiba_is_member');
+ if(!ok.data){await sb.auth.refreshSession().catch(()=>{});ok=await sb.rpc('heiba_is_member')}
+ if(!ok.data){entered=false;$('login').hidden=false;$('appRoot').hidden=true;$('lStatus').textContent='هذا الإيميل غير مضاف كشريك. اطلب من نايف يضيفه.';return}
  db=sb;$('login').hidden=true;$('appRoot').hidden=false;$('whoami').textContent=session.user.email;await load();
  if(!chan)chan=sb.channel('heiba').on('postgres_changes',{event:'*',schema:'public',table:'heiba_entries'},()=>load()).subscribe();}catch(x){entered=false;$('login').hidden=false;$('appRoot').hidden=true;$('lStatus').textContent='تعذّر الاتصال، تأكد من الإنترنت وحاول مرة ثانية.'}}
 let mode='in';
 $('lmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('lmode').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('lBtn').textContent=mode==='in'?'دخول':'إنشاء حساب';$('lStatus').textContent=''};
 $('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('lEmail').value.trim(),password=$('lPass').value;$('lBtn').disabled=true;$('lStatus').textContent='لحظة…';
  try{if(mode==='up'){const r=await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://nayef1986.github.io/heiba-accounts/'}});if(r.error)throw r.error;$('lStatus').textContent=r.data.session?'تم ✓':'أرسلنا لك رابط تأكيد على الإيميل. أكّده، وارجع سجّل دخول.'}
- else{const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error}}
- catch(x){$('lStatus').textContent=/Invalid login/i.test(x.message||'')?'الإيميل أو كلمة المرور غلط.':/not confirmed/i.test(x.message||'')?'أكّد إيميلك أول من الرابط اللي وصلك.':'صار خطأ: '+(x.message||'')}
+ else{const r=await Promise.race([sb.auth.signInWithPassword({email,password}),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),25000))]);if(r.error)throw r.error;$('lStatus').textContent='تم ✓ جاري فتح الحسابات…';entered=true;await enter(r.data.session)}}
+ catch(x){$('lStatus').textContent=x.message==='slow'?'الاتصال بطيء جداً. تأكد من الإنترنت أو جرّب شبكة ثانية.':/Invalid login/i.test(x.message||'')?'الإيميل أو كلمة المرور غلط.':/not confirmed/i.test(x.message||'')?'أكّد إيميلك أول من الرابط اللي وصلك.':'صار خطأ: '+(x.message||'')}
  $('lBtn').disabled=false});
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 let entered=false;
