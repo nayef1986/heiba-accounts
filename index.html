@@ -132,7 +132,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 </head>
 <body>
 
-<div class="login" id="login" hidden><form id="loginForm">
+<div class="login" id="login"><form id="loginForm">
  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><svg width="12" height="38" viewBox="0 0 18 59" aria-hidden="true"><g fill="#16331D"><polygon points="9,0 18,9 9,18 0,9"/><polygon points="9,20.5 18,29.5 9,38.5 0,29.5"/><polygon points="9,41 18,50 9,59 0,50"/></g></svg><div><b style="font-family:Montserrat,sans-serif;letter-spacing:4px;color:#16331D">HEIBA</b><div class="note">حسابات شركة هيبة فاشن</div></div></div>
  <div class="seg" style="grid-template-columns:1fr 1fr" id="lmode"><button type="button" data-m="in" aria-pressed="true">تسجيل دخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
  <div class="f"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" autocomplete="email" required dir="ltr"></div>
@@ -147,11 +147,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 11</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 12</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 11</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 12</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -349,17 +349,17 @@ addEventListener('hashchange',route);
 function renderAll(){$('fxShow').textContent='1 ¥ = '+settings.fx+' ر.س';renderHome();renderLedger();renderStock();renderPartners();renderReports()}
 function fillSettings(){$('sFx').value=settings.fx;$('sF').value=settings.shareF;$('sN').value=settings.shareN}
 renderSeg();renderCats();renderWho();renderCur();fillSettings();route();
-const sb=window.supabase.createClient('https://tdlpikekpnxuzyfcvqzo.supabase.co','sb_publishable_y78bKuRJYDtGpq83-OfYTQ_YGrtjTEF');
+const sb=window.supabase.createClient('https://tdlpikekpnxuzyfcvqzo.supabase.co','sb_publishable_y78bKuRJYDtGpq83-OfYTQ_YGrtjTEF',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'heiba-auth',lock:async(n,t,fn)=>await fn()}});
 const mapRow=r=>({id:r.id,type:r.type,desc:r.description,amount:+r.amount,currency:r.currency,amountSar:+r.amount_sar,category:r.category,date:r.date,payer:r.payer,receipt:r.receipt,note:r.note,product:r.product,qty:r.qty,createdAt:Date.parse(r.created_at)||0});
 async function load(){const[e,s]=await Promise.all([sb.from('heiba_entries').select('*').order('date',{ascending:false}),sb.from('heiba_settings').select('*').eq('id',1).maybeSingle()]);
  if(e.error){$('status').textContent='تعذّر تحميل البيانات.';return}
  entries=(e.data||[]).map(mapRow);if(s.data){settings={fx:+s.data.fx,shareF:+s.data.share_f,shareN:+s.data.share_n};fillSettings()}loaded=true;renderAll()}
 let chan=null;
-async function enter(session){
+async function enter(session){try{
  const ok=await sb.rpc('heiba_is_member');
  if(!ok.data){$('login').hidden=false;$('appRoot').hidden=true;$('lStatus').textContent='هذا الإيميل غير مضاف كشريك. اطلب من نايف يضيفه.';return}
  db=sb;$('login').hidden=true;$('appRoot').hidden=false;$('whoami').textContent=session.user.email;await load();
- if(!chan)chan=sb.channel('heiba').on('postgres_changes',{event:'*',schema:'public',table:'heiba_entries'},()=>load()).subscribe();}
+ if(!chan)chan=sb.channel('heiba').on('postgres_changes',{event:'*',schema:'public',table:'heiba_entries'},()=>load()).subscribe();}catch(x){entered=false;$('login').hidden=false;$('appRoot').hidden=true;$('lStatus').textContent='تعذّر الاتصال، تأكد من الإنترنت وحاول مرة ثانية.'}}
 let mode='in';
 $('lmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('lmode').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('lBtn').textContent=mode==='in'?'دخول':'إنشاء حساب';$('lStatus').textContent=''};
 $('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('lEmail').value.trim(),password=$('lPass').value;$('lBtn').disabled=true;$('lStatus').textContent='لحظة…';
@@ -368,7 +368,9 @@ $('loginForm').addEventListener('submit',async ev=>{ev.preventDefault();const em
  catch(x){$('lStatus').textContent=/Invalid login/i.test(x.message||'')?'الإيميل أو كلمة المرور غلط.':/not confirmed/i.test(x.message||'')?'أكّد إيميلك أول من الرابط اللي وصلك.':'صار خطأ: '+(x.message||'')}
  $('lBtn').disabled=false});
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>enter(session),0);else if(!session){$('login').hidden=false;$('appRoot').hidden=true}});
+let entered=false;
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')){if(!entered){entered=true;setTimeout(()=>enter(session),0)}}else if(!session){entered=false;$('login').hidden=false;$('appRoot').hidden=true}});
+sb.auth.getSession().then(r=>{const ses=r&&r.data&&r.data.session;if(ses&&!entered){entered=true;enter(ses)}}).catch(()=>{});
 }
 </script>
 </body>
