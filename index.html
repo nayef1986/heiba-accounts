@@ -147,11 +147,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 10</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 11</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 10</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 11</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -184,7 +184,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
    <div class="f"><label for="desc">البيان</label><input id="desc" required placeholder="مثال: إعلان سناب أسبوع الإطلاق"></div>
    <div class="row2 f">
     <div><label for="amount">المبلغ</label><input id="amount" class="num" inputmode="decimal" required placeholder="0"></div>
-    <div><label>العملة</label><div class="chips" id="cur"><button type="button" data-v="SAR" aria-pressed="true">ر.س</button><button type="button" data-v="CNY" aria-pressed="false">¥ يوان</button></div></div>
+    <div id="curBox"><label>العملة</label><div class="chips" id="cur"><button type="button" data-v="SAR" aria-pressed="true">ر.س</button><button type="button" data-v="CNY" aria-pressed="false">¥ يوان</button></div></div>
    </div>
    <div class="row2 f">
     <div><label for="cat">التصنيف</label><select id="cat"></select></div>
@@ -268,7 +268,7 @@ PRODUCTS.forEach(([k,n])=>$('prod').add(new Option(n,k)));
 
 function renderSeg(){$('seg').replaceChildren(...Object.keys(TYPES).map(k=>{const b=el('button',{type:'button','aria-pressed':String(st.type===k),text:TYPES[k]});b.onclick=()=>{st.type=k;renderSeg();renderCats();renderWho()};return b}));$('whoLbl').textContent=st.type==='sale'?'مستلم المبلغ':'مصدر الدفع';$('desc').placeholder=PH[st.type];if(!editId)$('formTitle').textContent='قيد جديد · '+TYPES[st.type];$('typeHint').textContent=HINTS[st.type]}
 function renderCats(sel){$('cat').replaceChildren(...CATS[st.type].map(x=>el('option',{value:x,text:x})));if(sel&&CATS[st.type].includes(sel))$('cat').value=sel;prodToggle()}
-function prodToggle(){$('prodBox').hidden=!(st.type==='sale'||$('cat').value==='مشتريات بضاعة')}
+function prodToggle(){$('prodBox').hidden=!(st.type==='sale'||$('cat').value==='مشتريات بضاعة');const buy=st.type==='expense'&&BUY.includes($('cat').value);const cb=$('curBox');cb.style.visibility=buy?'visible':'hidden';if(!buy){st.cur='SAR';renderCur()}}
 $('cat').onchange=prodToggle;
 function renderWho(){$('who').replaceChildren(...WHO.map(w=>{const b=el('button',{type:'button','aria-pressed':String(st.who===w),text:WHOLBL[w]||w});b.onclick=()=>{st.who=w;renderWho()};return b}));$('whoHint').textContent=st.type==='sale'&&st.who!=='حساب الشركة'&&st.who!=='غير محدد'?'استلمها '+st.who+' بحسابه الشخصي، فتُخصم من حسابه الجاري لأنها فلوس الشركة عنده.':(WHOHINT[st.who]||'')}
 function renderCur(){[...$('cur').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cur)))}
