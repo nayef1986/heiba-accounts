@@ -134,7 +134,7 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 
 <div class="login" id="login"><form id="loginForm">
  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><svg width="12" height="38" viewBox="0 0 18 59" aria-hidden="true"><g fill="#16331D"><polygon points="9,0 18,9 9,18 0,9"/><polygon points="9,20.5 18,29.5 9,38.5 0,29.5"/><polygon points="9,41 18,50 9,59 0,50"/></g></svg><div><b style="font-family:HeibaSans,sans-serif;letter-spacing:4px;color:#16331D">HEIBA</b><div class="note">حسابات شركة هيبة فاشن</div></div></div>
- <div class="seg" style="grid-template-columns:1fr 1fr" id="lmode"><button type="button" data-m="in" aria-pressed="true">تسجيل دخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
+ <div class="seg" style="grid-template-columns:1fr 1fr" id="lmode" hidden><button type="button" data-m="in" aria-pressed="true">تسجيل دخول</button><button type="button" data-m="up" aria-pressed="false">حساب جديد</button></div>
  <div class="f"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" autocomplete="email" required dir="ltr"></div>
  <div class="f"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" required minlength="6" dir="ltr"></div>
  <button class="btn" id="lBtn">دخول</button>
@@ -147,11 +147,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 18</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 19</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 18</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 19</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
