@@ -140,24 +140,13 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 .ich{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:3px 9px;font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ich.strong{color:var(--ink);font-weight:700}.ich.mono{direction:ltr;font-size:12px}
 .ich.fee{background:var(--sand);border-color:var(--sand);color:var(--g);font-weight:700;white-space:normal}.ich.fee .ic{width:16px;height:16px;flex:none}
-@media(max-width:700px){
- .scroll:has(.erow){overflow:visible}
- table:has(.erow) thead{display:none}
- table:has(.erow),table:has(.erow) tbody{display:block}
- tr.erow{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"title title title amt" "date who cat cat" "info info info info" "btn btn btn btn";gap:8px 8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
- tr.erow>td{display:block;border:0!important;padding:0!important;min-width:0}
- tr.erow>td.c-desc{display:contents}
- tr.erow .t-title{grid-area:title;font-size:15px}
- tr.erow .t-info{grid-area:info;margin-top:0}
- tr.erow>.c-amt{grid-area:amt;align-self:start}
- tr.erow>.c-date{grid-area:date;font-size:13px;font-weight:700;border:1px solid var(--line)!important;border-radius:9px;padding:3px 9px!important;white-space:nowrap}
- tr.erow>.c-who{grid-area:who;font-size:13px;border:1px solid var(--line)!important;border-radius:9px;padding:3px 9px!important;white-space:nowrap}
- tr.erow>.c-cat{grid-area:cat;display:block!important;justify-self:start}
- tr.erow>.c-btn{grid-area:btn;display:flex;gap:8px;border-top:1px solid var(--line)!important;padding-top:6px!important}
- tr.erow>.c-btn:empty{display:none}
- tr.erow>.c-btn .rowbtn{flex:1;border:1px solid var(--line);border-radius:10px}
- tr.erow.on{outline:2px solid var(--g)}
-}
+tr.krow>td{padding:0 0 10px!important;border:0!important}
+.kcard{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.kcard.on{border:2px solid var(--g)}
+.k-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.k-top .t-title{flex:1;min-width:0;font-size:15px}.k-top .nb{flex:none}
+.k-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.k-btn{display:flex;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.k-btn .rowbtn{flex:1;border:1px solid var(--line);border-radius:10px}
+@media(max-width:700px){#v-ledger thead{display:none}}
 #printDoc{display:none}
 @media print{
  @page{size:A4 landscape;margin:11mm 10mm}
@@ -204,11 +193,11 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
   <div><b>HEIBA</b><span>شركة هيبة فاشن · الحسابات</span></div>
  </div>
  <nav class="menu" id="menu" aria-label="الأقسام"></nav>
- <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 22</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
+ <div class="fx"><span style="display:block;margin-bottom:8px;opacity:.7">الإصدار 23</span>سعر الصرف<span class="num" id="fxShow">—</span><span id="whoami" style="display:block;margin-top:10px"></span><button type="button" class="logout" id="logout">تسجيل خروج</button></div>
 </aside>
 
 <main>
- <header><div class="note" id="ver" style="float:left">إصدار 22</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
+ <header><div class="note" id="ver" style="float:left">إصدار 23</div><h1 id="title">اللوحة الرئيسية</h1><div class="sub" id="subtitle"></div></header>
 
  <section id="v-home">
   <div class="kpis" id="kpis"></div>
@@ -346,6 +335,7 @@ const feeOf=e=>e&&e.id?entries.find(x=>x.linkId===e.id):null;
 const isChild=e=>!!(e.linkId&&entries.some(x=>x.id===e.linkId));
 const sarT=e=>{const f=feeOf(e);return sar(e)+(f?sar(f):0)};
 const sar2=n=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ر.س';
+const MOB=matchMedia('(max-width:700px)');let mobWas=MOB.matches;addEventListener('resize',()=>{if(MOB.matches!==mobWas){mobWas=MOB.matches;try{renderAll()}catch(x){}}});
 function rowEl(e,withBtns){
  const d=el('td',{cls:'c-desc'});d.append(el('div',{cls:'t-title',text:e.desc||''}));
  const chips=[],ch=(t,c)=>chips.push(el('span',{cls:'ich'+(c?' '+c:''),text:t}));
@@ -355,12 +345,19 @@ function rowEl(e,withBtns){
  if(e.receipt)ch('إيصال '+e.receipt,'mono');
  const fe=feeOf(e);if(fe){const fl=el('span',{cls:'ich fee'});fl.append(ic('fee'),document.createTextNode('رسوم التحويل '+sar2(sar(fe))+' · الإجمالي '+sar2(sar(e)+sar(fe))));chips.push(fl)}
  if(chips.length)d.append(el('div',{cls:'t-info'},chips));
+ const mob=MOB.matches;
  const cells=[el('td',{cls:'num c-date',text:e.date||''}),d,el('td',{cls:'hide-s c-cat'},[el('span',{cls:'tag',text:e.category||''})]),el('td',{cls:'c-who',text:WHOLBL[e.payer]||e.payer||''}),el('td',{cls:'num amt c-amt'+(inflow(e)?' in':''),text:(inflow(e)?'+':'−')+Math.round(sarT(e)).toLocaleString('en-US')})];
  if(withBtns){const ed=el('button',{type:'button',cls:'rowbtn',text:'تعديل'});ed.onclick=()=>startEdit(e);
   const del=el('button',{type:'button',cls:'rowbtn',text:'حذف'});
   del.onclick=async()=>{if(del.dataset.armed){del.disabled=true;try{{const r=await sb.from('heiba_entries').delete().eq('id',e.id);if(r.error)throw r.error;await load()}}catch(x){del.textContent='تعذّر'}}else{del.dataset.armed='1';del.textContent='متأكد؟';setTimeout(()=>{delete del.dataset.armed;del.textContent='حذف'},3000)}};
   cells.push(el('td',{cls:'c-btn'},db?[ed,del]:[]))}
- return el('tr',{cls:'erow'+(editId===e.id?' on':'')},cells)}
+ if(mob){const amt=el('span',{cls:'nb num'+(inflow(e)?' in':''),text:(inflow(e)?'+':'−')+Math.round(sarT(e)).toLocaleString('en-US')});
+  const top=el('div',{cls:'k-top'},[d.querySelector('.t-title'),amt]);
+  const meta=el('div',{cls:'k-meta'},[el('span',{cls:'ich strong',text:e.date||''}),el('span',{cls:'ich',text:WHOLBL[e.payer]||e.payer||''}),el('span',{cls:'tag',text:e.category||''})]);
+  const kids=[top,meta];const inf=d.querySelector('.t-info');if(inf)kids.push(inf);
+  if(withBtns&&db)kids.push(el('div',{cls:'k-btn'},[...cells[cells.length-1].childNodes]));
+  return el('tr',{cls:'krow'},[el('td',{colspan:'6'},[el('div',{cls:'kcard'+(editId===e.id?' on':'')},kids)])])}
+ return el('tr',editId===e.id?{cls:'on'}:{},cells)}
 const sorted=l=>l.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
 const emptyRow=(n,t)=>el('tr',{},[el('td',{colspan:String(n),cls:'empty',text:t})]);
 
